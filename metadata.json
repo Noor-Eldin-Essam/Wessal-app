@@ -1,0 +1,6 @@
+{
+  "name": "وِصَال",
+  "description": "تطبيق السعادة الزوجية: ألعاب وتحديات للمتزوجين، موسوعة 18 وضعية، تمارين صحة ولياقة، خطط وتذكيرات محلية، ووضع تمويه بخصوصية تامة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

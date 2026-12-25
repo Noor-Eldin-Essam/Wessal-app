@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">وِصَال</string>
+    <string name="notif_channel_reminders_name">تذكيرات الخطط والمواعيد</string>
+    <string name="notif_channel_reminders_desc">إشعارات المواعيد والخطط التي تضبطها داخل تطبيق وِصَال</string>
+    <string name="notif_channel_checkin_name">رسائل الاطمئنان والنصائح</string>
+    <string name="notif_channel_checkin_desc">رسائل يومية أو كل يومين مخصصة باسمك للاطمئنان وتجديد الشغف</string>
+    <string name="exit_confirm_title">الخروج من وِصَال؟</string>
+    <string name="exit_confirm_message">هل تريد إغلاق التطبيق الآن؟ جميع بياناتك وتذكيراتك محفوظة بأمان على جهازك.</string>
+    <string name="exit_confirm_yes">خروج</string>
+    <string name="exit_confirm_no">إلغاء</string>
+    <string name="share_chooser_title">مشاركة تطبيق وِصَال</string>
+    <string name="splash_subtitle">رفيق السعادة الزوجية</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="velvet_950">#FF0B0711</color>
+    <color name="velvet_900">#FF160F21</color>
+    <color name="velvet_800">#FF221733</color>
+    <color name="velvet_bg">#FF07040B</color>
+    <color name="rose_500">#FFE11D48</color>
+    <color name="amber_400">#FFFBBF24</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
