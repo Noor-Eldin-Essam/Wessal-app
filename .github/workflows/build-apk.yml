@@ -1,28 +1,53 @@
 name: Build Android APK
+run-name: Build APK (${{ github.ref_name }} #${{ github.run_number }})
 
 on:
   push:
     branches: [ "main", "master" ]
+    tags: [ "v*" ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build Debug APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Read app version
+        id: version
+        shell: bash
+        run: |
+          VERSION_NAME=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_CODE=$(grep -m1 'versionCode' app/build.gradle.kts | sed -E 's/.*=[[:space:]]*([0-9]+).*/\1/')
+          if [ -z "$VERSION_NAME" ] || [ -z "$VERSION_CODE" ]; then
+            echo "::error::Failed to read versionName/versionCode from app/build.gradle.kts"
+            exit 1
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION_NAME}-c${VERSION_CODE}-b${GITHUB_RUN_NUMBER}-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "App version: v${VERSION_NAME} (code ${VERSION_CODE}), build #${GITHUB_RUN_NUMBER}"
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Ensure debug keystore exists
+        shell: bash
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
@@ -39,10 +64,25 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Prepare versioned APK
+        id: artifact
+        shell: bash
+        run: |
+          SRC="app/build/outputs/apk/debug/app-debug.apk"
+          OUT_DIR="${RUNNER_TEMP}/wesal-apk"
+          mkdir -p "$OUT_DIR"
+          FILENAME="Wesal-${{ steps.version.outputs.tag }}-debug.apk"
+          cp "$SRC" "${OUT_DIR}/${FILENAME}"
+          echo "path=${OUT_DIR}/${FILENAME}" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=Wesal-${{ steps.version.outputs.tag }}-debug-apk" >> "$GITHUB_OUTPUT"
+          ls -lh "${OUT_DIR}/${FILENAME}"
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: wesal-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ steps.artifact.outputs.artifact_name }}
+          path: ${{ steps.artifact.outputs.path }}
+          if-no-files-found: error
+          retention-days: 30
